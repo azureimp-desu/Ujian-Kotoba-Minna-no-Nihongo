@@ -29,6 +29,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .review li{padding:8px 0;border-top:1px solid var(--line)}
 .review b{color:var(--bad)}.review .right{color:var(--ok);font-weight:700}
 .hidden{display:none}
+.authbar{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;font-size:.85rem;color:var(--mute);margin-bottom:12px;text-align:right}
+.btn.small{margin:0;padding:6px 12px;font-size:.85rem}
 .opt.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 15%,transparent)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .best{color:var(--mute);margin:0 0 4px}
@@ -38,6 +40,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .grid a{display:block;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--card);text-decoration:none;color:var(--ink)}
 .grid a:hover{border-color:var(--accent)}.grid small{color:var(--mute);display:block}
 </style></head><body><main>
+<div class="authbar" id="authbar"></div>
 <p><a href="index.html">&larr; Semua bab</a></p>
 <h1>Ujian Kotoba Bab 20</h1><p class="sub">Pilih arti yang benar dari kata Jepang. Bab ini ada 22 kata.</p>
 <div class="card" id="start"><p class="best" id="best"></p><p>Soal diacak setiap kali mulai. Benar atau salahnya baru ditampilkan setelah ujian selesai.</p><button class="btn" id="go">Mulai (20 soal)</button><button class="btn alt" id="goall">Semua kata (22)</button></div>
@@ -53,7 +56,7 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 let qs,idx,score,wrong,locked,sel,retry;
 const KEY="kotoba:bab"+BAB;
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
-function save(pct){try{const o=load()||{best:0,runs:0};o.runs++;if(pct>o.best)o.best=pct;if(pct===100)o.perfect=true;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+function save(pct){try{const o=load()||{best:0,runs:0};o.runs++;if(pct>o.best)o.best=pct;if(pct===100)o.perfect=true;localStorage.setItem(KEY,JSON.stringify(o));if(window.kotobaSync)window.kotobaSync.push(BAB)}catch(e){}}
 function showBest(){const o=load();$("best").textContent=o?(o.perfect?"✓ Sudah pernah nilai sempurna. ":"")+"Nilai terbaik: "+o.best+"% ("+o.runs+"x ujian)":"Belum pernah ujian bab ini."}
 function start(n,list){
   retry=!!list;qs=list?shuffle(list):shuffle(WORDS).slice(0,n);idx=0;score=0;wrong=[];
@@ -100,8 +103,8 @@ $("submit").onclick=submit;
 $("retry").onclick=()=>{const l=wrong.map(x=>x.slice(0,3));start(0,l)};
 $("again").onclick=()=>{$("end").classList.add("hidden");$("start").classList.remove("hidden");showBest()};
 $("next").onclick=()=>{idx++;idx<qs.length?show():finish()};
-showBest();
+showBest();addEventListener("kotoba-progress",showBest);
 
 $("go").onclick=()=>start(20);
 if($("goall"))$("goall").onclick=()=>start(WORDS.length);
-</script></body></html>
+</script><script type="module" src="sync.js"></script></body></html>
