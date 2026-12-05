@@ -50,3 +50,4 @@ th{color:var(--mute);font-weight:600}td.j{font-weight:600;font-size:1.05rem;whit
 .pad .dp{stroke:var(--ink);stroke-width:4}.pad .ap{stroke:var(--accent);stroke-width:4}.pad .ul{stroke:var(--accent);stroke-width:3.5}
 input.ans{width:100%;padding:10px 12px;font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:8px}
 input.ans:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.grid .wide{grid-column:1/-1;border-color:var(--accent)}.grid .wide b{font-size:1.05rem}

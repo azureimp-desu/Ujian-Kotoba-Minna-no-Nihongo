@@ -48,7 +48,8 @@ async function sync() {
   const snap = await fs.getDoc(ref);
   const remote = (snap.exists() && snap.data().progress) || {};
   const merged = {};
-  for (const k in KINDS) for (let b = 1; b <= 50; b++) {
+  const IDS = Array.from({ length: 50 }, (_, i) => i + 1).concat(Array.from({ length: 10 }, (_, i) => "g" + (i + 1)));
+  for (const k in KINDS) for (const b of IDS) {
     const rk = KINDS[k].r(b), m = merge(readLocal(k, b), remote[rk]);
     if (m) { merged[rk] = m; try { localStorage.setItem(KINDS[k].p + b, JSON.stringify(m)); } catch (e) {} }
   }
