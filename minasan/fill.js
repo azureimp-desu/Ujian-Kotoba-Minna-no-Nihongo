@@ -17,9 +17,11 @@ function meanSet(m){var set={};m.split(",").forEach(function(x){x=nMean(x);set[x
 function grade(q,v){return q.t==="r"?q.ok.indexOf(nRead(v))>=0:!!meanSet(q.it[2])[nMean(v)]&&nMean(v)!==""}
 if(window.__T){window.__T.toHira=toHira;window.__T.grade=grade;window.__T.nRead=nRead;return}
 var KEY="kanjiisi:les"+Q.bab;
-function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
-function save(p){try{var o=load()||{best:0,runs:0};o.runs++;if(p>o.best)o.best=p;if(p===100)o.perfect=true;localStorage.setItem(KEY,JSON.stringify(o));if(window.kotobaSync)window.kotobaSync.push(Q.bab,"kanjiisi")}catch(e){}}
-function showBest(){var o=load();$("best").textContent=o?(o.perfect?"✓ Sudah pernah nilai sempurna. ":"")+"Nilai terbaik: "+o.best+"% ("+o.runs+"x tes)":"Belum pernah mengerjakan tes ini."}
+function load(){try{var o=JSON.parse(localStorage.getItem(KEY));if(o&&o.last===undefined)o.last=o.best||0;return o}catch(e){return null}}
+function ago(t){if(!t)return"";var d=Math.floor((Date.now()-t)/864e5);return d<=0?"hari ini":d===1?"kemarin":d+" hari lalu"}
+function note(pv,p){return pv===null?"Nilai tersimpan.":"Nilai tersimpan, menggantikan hasil sebelumnya ("+pv+"%, "+(p<pv?"sekarang turun":p>pv?"sekarang naik":"sama")+")."}
+function save(p){var pv=null;try{var o=load()||{runs:0};pv=o.last===undefined?null:o.last;o.prev=pv;o.last=p;o.t=Date.now();o.runs=(o.runs||0)+1;delete o.best;delete o.perfect;localStorage.setItem(KEY,JSON.stringify(o));if(window.kotobaSync)window.kotobaSync.push(Q.bab,"kanjiisi")}catch(e){}return pv}
+function showBest(){var o=load();$("best").textContent=o?"Nilai terakhir: "+o.last+"%"+(o.t?" ("+ago(o.t)+")":"")+(o.prev!=null&&o.prev!==o.last?", sebelumnya "+o.prev+"%":"")+(o.last===100?" ✓ Sempurna":"")+". Sudah "+o.runs+"x dikerjakan.":"Belum pernah mengerjakan tes ini."}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 var qs,inputs;
 function show(id,on){$(id).classList.toggle("hidden",!on)}
@@ -39,8 +41,7 @@ function finish(){
   if(un&&!confirm("Masih ada "+un+" soal belum diisi. Tetap selesai?"))return;
   var score=0,wrong=[];qs.forEach(function(q,i){if(grade(q,inputs[i].value))score++;else wrong.push({q:q,v:inputs[i].value.trim()})});
   var pct=Math.round(score/qs.length*100);show("quiz",false);show("end",true);
-  $("final").textContent=score+" / "+qs.length+" ("+pct+"%)";save(pct);
-  $("note").textContent=pct===100?"Nilai sempurna tersimpan.":"Nilai tersimpan. Nilai terbaik hanya naik kalau hasilmu lebih tinggi.";
+  $("final").textContent=score+" / "+qs.length+" ("+pct+"%)";$("note").textContent=note(save(pct),pct);
   $("msg").textContent=pct===100?"Sempurna!":pct>=80?"Bagus sekali!":pct>=60?"Lumayan, ulangi sedikit lagi.":"Perlu belajar lagi, semangat!";
   var ul=$("review");ul.innerHTML="";
   function li(){var l=document.createElement("li");ul.appendChild(l);return l}
