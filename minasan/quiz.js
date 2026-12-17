@@ -3,9 +3,11 @@ var Q=window.QUIZ,$=function(i){return document.getElementById(i)};
 var PART=["は","が","を","に","で","へ","も","の","と","から","まで","や"];
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 var KEY=({bunpou:"bunpou:bab",kanji:"kanji:les"}[Q.kind]||"kotoba:bab")+Q.bab;
-function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
-function save(p){try{var o=load()||{best:0,runs:0};o.runs++;if(p>o.best)o.best=p;if(p===100)o.perfect=true;localStorage.setItem(KEY,JSON.stringify(o));if(window.kotobaSync)window.kotobaSync.push(Q.bab,Q.kind)}catch(e){}}
-function showBest(){var o=load();$("best").textContent=o?(o.perfect?"✓ Sudah pernah nilai sempurna. ":"")+"Nilai terbaik: "+o.best+"% ("+o.runs+"x ujian)":"Belum pernah ujian bab ini."}
+function load(){try{var o=JSON.parse(localStorage.getItem(KEY));if(o&&o.last===undefined)o.last=o.best||0;return o}catch(e){return null}}
+function ago(t){if(!t)return"";var d=Math.floor((Date.now()-t)/864e5);return d<=0?"hari ini":d===1?"kemarin":d+" hari lalu"}
+function note(pv,p){return pv===null?"Nilai tersimpan.":"Nilai tersimpan, menggantikan hasil sebelumnya ("+pv+"%, "+(p<pv?"sekarang turun":p>pv?"sekarang naik":"sama")+")."}
+function save(p){var pv=null;try{var o=load()||{runs:0};pv=o.last===undefined?null:o.last;o.prev=pv;o.last=p;o.t=Date.now();o.runs=(o.runs||0)+1;delete o.best;delete o.perfect;localStorage.setItem(KEY,JSON.stringify(o));if(window.kotobaSync)window.kotobaSync.push(Q.bab,Q.kind)}catch(e){}return pv}
+function showBest(){var o=load();$("best").textContent=o?"Nilai terakhir: "+o.last+"%"+(o.t?" ("+ago(o.t)+")":"")+(o.prev!=null&&o.prev!==o.last?", sebelumnya "+o.prev+"%":"")+(o.last===100?" ✓ Sempurna":"")+". Sudah "+o.runs+"x dikerjakan.":"Belum pernah mengerjakan tes ini."}
 function makeQ(it){
   if(Q.kind==="kanji"){var o=it.it,pool=[],a,s;
     if(it.t==="a"){a=o[2];s="Apa arti kanji ini?";Q.items.forEach(function(x){if(x[2]!==a&&pool.indexOf(x[2])<0)pool.push(x[2])})}
@@ -44,7 +46,7 @@ function finish(){
   var pct=Math.round(score/qs.length*100);
   show("quiz",false);show("end",true);
   $("final").textContent=score+" / "+qs.length+" ("+pct+"%)";
-  if(!retry){save(pct);$("note").textContent=pct===100?"Nilai sempurna tersimpan di bab ini.":"Nilai tersimpan. Nilai terbaik hanya naik kalau hasilmu lebih tinggi."}
+  if(!retry){$("note").textContent=note(save(pct),pct)}
   else $("note").textContent="Ini latihan ulang, nilainya tidak disimpan.";
   $("msg").textContent=pct===100?"Sempurna!":pct>=80?"Bagus sekali!":pct>=60?"Lumayan, ulangi sedikit lagi.":"Perlu belajar lagi, semangat!";
   show("retry",wrong.length>0);

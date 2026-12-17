@@ -16,9 +16,11 @@ function match(u,ex,elen){
   return s<14&&dist(r[0],ex[0])<22&&dist(r[23],ex[23])<26}
 if(window.__T){window.__T.resample=resample;window.__T.match=match;return}
 var KEY="kanjitulis:les"+Q.bab;
-function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
-function save(p){try{var o=load()||{best:0,runs:0};o.runs++;if(p>o.best)o.best=p;if(p===100)o.perfect=true;localStorage.setItem(KEY,JSON.stringify(o));if(window.kotobaSync)window.kotobaSync.push(Q.bab,"kanjitulis")}catch(e){}}
-function showBest(){var o=load();$("best").textContent=o?(o.perfect?"✓ Sudah pernah nilai sempurna. ":"")+"Nilai terbaik: "+o.best+"% ("+o.runs+"x tes)":"Belum pernah mengerjakan tes ini."}
+function load(){try{var o=JSON.parse(localStorage.getItem(KEY));if(o&&o.last===undefined)o.last=o.best||0;return o}catch(e){return null}}
+function ago(t){if(!t)return"";var d=Math.floor((Date.now()-t)/864e5);return d<=0?"hari ini":d===1?"kemarin":d+" hari lalu"}
+function note(pv,p){return pv===null?"Nilai tersimpan.":"Nilai tersimpan, menggantikan hasil sebelumnya ("+pv+"%, "+(p<pv?"sekarang turun":p>pv?"sekarang naik":"sama")+")."}
+function save(p){var pv=null;try{var o=load()||{runs:0};pv=o.last===undefined?null:o.last;o.prev=pv;o.last=p;o.t=Date.now();o.runs=(o.runs||0)+1;delete o.best;delete o.perfect;localStorage.setItem(KEY,JSON.stringify(o));if(window.kotobaSync)window.kotobaSync.push(Q.bab,"kanjitulis")}catch(e){}return pv}
+function showBest(){var o=load();$("best").textContent=o?"Nilai terakhir: "+o.last+"%"+(o.t?" ("+ago(o.t)+")":"")+(o.prev!=null&&o.prev!==o.last?", sebelumnya "+o.prev+"%":"")+(o.last===100?" ✓ Sempurna":"")+". Sudah "+o.runs+"x dikerjakan.":"Belum pernah mengerjakan tes ini."}
 var URLS=function(h){return["https://cdn.jsdelivr.net/gh/KanjiVG/kanjivg@master/kanji/"+h+".svg","https://raw.githubusercontent.com/KanjiVG/kanjivg/master/kanji/"+h+".svg","https://cdn.jsdelivr.net/gh/KanjiVG/kanjivg@r20160426/kanji/"+h+".svg"]};
 var cache={};
 function getStrokes(ch){
@@ -73,8 +75,7 @@ function judge(p){
 function finish(){
   $("work").classList.add("hidden");$("end").classList.remove("hidden");
   var perfect=res.filter(function(r){return r.m===0&&!r.h}).length,pct=Math.round(perfect/res.length*100);
-  $("final").textContent=perfect+" / "+res.length+" ("+pct+"%)";save(pct);
-  $("note").textContent=pct===100?"Nilai sempurna tersimpan.":"Nilai dihitung dari kanji yang ditulis tanpa salah dan tanpa petunjuk. Nilai terbaik hanya naik kalau hasilmu lebih tinggi.";
+  $("final").textContent=perfect+" / "+res.length+" ("+pct+"%)";$("note").textContent=note(save(pct),pct)+" Nilai dihitung dari kanji yang ditulis tanpa salah dan tanpa petunjuk.";
   $("msg").textContent=pct===100?"Sempurna!":pct>=70?"Bagus!":"Terus berlatih, semangat!";
   var ul=$("review");ul.innerHTML="";
   res.forEach(function(r){var li=document.createElement("li"),s=document.createElement("strong");s.textContent=r.k;li.appendChild(s);

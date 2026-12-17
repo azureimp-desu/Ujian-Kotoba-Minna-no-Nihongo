@@ -6,10 +6,13 @@ const KINDS = { kotoba: { p: "kotoba:bab", r: b => String(b) }, bunpou: { p: "bu
 const readLocal = (k, b) => { try { return JSON.parse(localStorage.getItem(KINDS[k].p + b)); } catch (e) { return null; } };
 const merge = (a, b) => {
   if (!a && !b) return null;
-  a = a || {}; b = b || {};
-  const m = { best: Math.max(a.best || 0, b.best || 0), runs: Math.max(a.runs || 0, b.runs || 0) };
-  if (a.perfect || b.perfect) m.perfect = true;
-  return m;
+  if (!a) return b;
+  if (!b) return a;
+  const w = (b.t || 0) > (a.t || 0) ? b : a;
+  const o = Object.assign({}, w);
+  o.runs = Math.max(a.runs || 0, b.runs || 0);
+  if (o.last === undefined) o.last = o.best || 0;
+  return o;
 };
 window.kotobaSync = {
   push(b, kind = "kotoba") {
