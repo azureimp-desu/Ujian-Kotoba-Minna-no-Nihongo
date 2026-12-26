@@ -2,7 +2,7 @@ import cfg from "./firebase-config.js";
 const bar = document.getElementById("authbar");
 const enabled = cfg && cfg.apiKey && !String(cfg.apiKey).startsWith("ISI");
 let user = null, db = null, fs = null;
-const KINDS = { kotoba: { p: "kotoba:bab", r: b => String(b) }, bunpou: { p: "bunpou:bab", r: b => "b" + b }, kanji: { p: "kanji:les", r: b => "k" + b }, kanjitulis: { p: "kanjitulis:les", r: b => "t" + b }, kanjiisi: { p: "kanjiisi:les", r: b => "i" + b } };
+const KINDS = { kotoba: { p: "kotoba:bab", r: b => String(b) }, bunpou: { p: "bunpou:bab", r: b => "b" + b }, kanji: { p: "kanji:les", r: b => "k" + b }, kanjitulis: { p: "kanjitulis:les", r: b => "t" + b }, kanjiisi: { p: "kanjiisi:les", r: b => "i" + b }, dokkai: { p: "dokkai:lv", r: b => "d" + b } };
 const readLocal = (k, b) => { try { return JSON.parse(localStorage.getItem(KINDS[k].p + b)); } catch (e) { return null; } };
 const merge = (a, b) => {
   if (!a && !b) return null;
